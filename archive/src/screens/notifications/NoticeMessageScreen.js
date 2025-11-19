@@ -1,25 +1,18 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
 import Search, { DEFAULT_SEARCH_CATEGORIES } from '../../components/Search';
+import { DUMMY_NOTICE_MESSAGES } from '../../data/notification';
 import { globalStyles, palette } from '../../styles/globalStyles';
-import { DUMMY_SEND_MESSAGES } from '../../data/notification';
 
-export default function SendMessageScreen() {
+export default function NoticeMessageScreen() {
   const categories = useMemo(() => DEFAULT_SEARCH_CATEGORIES, []);
-  const [results, setResults] = useState(DUMMY_SEND_MESSAGES);
+  const [results, setResults] = useState(DUMMY_NOTICE_MESSAGES);
   const [isSearching, setIsSearching] = useState(false);
 
   const filterMessages = useCallback((categoryValue, keyword) => {
-    return DUMMY_SEND_MESSAGES.filter((item) => {
-      const matchCategory =
-        categoryValue === 'all' || item.category === categoryValue;
+    return DUMMY_NOTICE_MESSAGES.filter((item) => {
+      const matchCategory = categoryValue === 'all' || item.category === categoryValue;
       const normalizedKeyword = keyword.trim().toLowerCase();
       const matchKeyword =
         normalizedKeyword.length === 0 ||
@@ -55,41 +48,41 @@ export default function SendMessageScreen() {
   );
 
   return (
-    <View style={globalStyles.screenContainer}>
-      <Search
-        categories={categories}
-        defaultCategoryValue="all"
-        loading={isSearching}
-        onSubmit={handleSearch}
-      />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={globalStyles.screenContainer}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <View style={globalStyles.screenContainer}>
+        <Search categories={categories} defaultCategoryValue="all" loading={isSearching} onSubmit={handleSearch} />
 
-      <View style={styles.searchResultsSection}>
-        {isSearching ? (
-          <View style={styles.searchLoadingContainer}>
-            <ActivityIndicator size="small" color={palette.primary} />
-            <Text style={styles.searchLoadingText}>조회중입니다...</Text>
-          </View>
-        ) : results.length === 0 ? (
-          <Text style={styles.searchEmptyText}>
-            검색 결과가 없습니다. 조건을 바꿔 다시 시도하세요.
-          </Text>
-        ) : (
-          <FlatList
-            data={results}
-            keyExtractor={(item) => item.id}
-            renderItem={renderResultItem}
-            style={styles.searchResultsList}
-            // ItemSeparatorComponent={() => (
-            //   <View style={styles.searchSeparator} />
-            // )}
-            contentContainerStyle={styles.searchListContent}
-            initialNumToRender={5}
-            windowSize={7}
-            removeClippedSubviews
-          />
-        )}
+        <View style={styles.searchResultsSection}>
+          {isSearching ? (
+            <View style={styles.searchLoadingContainer}>
+              <ActivityIndicator size="small" color={palette.primary} />
+              <Text style={styles.searchLoadingText}>조회중입니다...</Text>
+            </View>
+          ) : results.length === 0 ? (
+            <Text style={styles.searchEmptyText}>검색 결과가 없습니다. 조건을 바꿔 다시 시도하세요.</Text>
+          ) : (
+            <FlatList
+              data={results}
+              keyExtractor={(item) => item.id}
+              renderItem={renderResultItem}
+              style={styles.searchResultsList}
+              keyboardShouldPersistTaps="handled"
+              // ItemSeparatorComponent={() => (
+              //   <View style={styles.searchSeparator} />
+              // )}
+              contentContainerStyle={styles.searchListContent}
+              initialNumToRender={5}
+              windowSize={7}
+              removeClippedSubviews
+            />
+          )}
+        </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -14,7 +14,6 @@ config.resolver.alias = {
   '@context': path.resolve(__dirname, 'src/context'),
   '@data': path.resolve(__dirname, 'src/data'),
   '@styles': path.resolve(__dirname, 'src/styles'),
-  '@screens': path.resolve(__dirname, 'src/screens'),
 };
 
 module.exports = config;

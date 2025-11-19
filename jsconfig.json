@@ -8,8 +8,7 @@
       "@hooks/*": ["./src/hooks/*"],
       "@context/*": ["./src/context/*"],
       "@data/*": ["./src/data/*"],
-      "@styles/*": ["./src/styles/*"],
-      "@screens/*": ["./src/screens/*"]
+      "@styles/*": ["./src/styles/*"]
     }
   },
   "exclude": ["node_modules", "archive"]

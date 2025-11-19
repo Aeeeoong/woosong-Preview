@@ -29,6 +29,11 @@ export default function Tabs({
   moreLabel = '더보기',
   moreLabelStyle,
   headerStyle,
+  // 커스텀 스타일 Props 추가
+  tabItemStyle,
+  tabActiveItemStyle,
+  tabLabelStyle,
+  tabActiveLabelStyle,
 }) {
   if (!items || items.length === 0) {
     return null;
@@ -63,13 +68,23 @@ export default function Tabs({
           return (
             <Pressable
               key={item.key}
-              style={[styles.tabItem, isActive && styles.tabItemActive]}
+              style={[
+                styles.tabItem,
+                isActive && styles.tabItemActive,
+                tabItemStyle, // 기본 스타일 뒤에 적용하여 오버라이딩 가능하게 함
+                isActive && tabActiveItemStyle,
+              ]}
               onPress={handlePress}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
             >
               <Text
-                style={[styles.tabLabel, isActive && styles.tabLabelActive]}
+                style={[
+                  styles.tabLabel,
+                  isActive && styles.tabLabelActive,
+                  tabLabelStyle,
+                  isActive && tabActiveLabelStyle,
+                ]}
                 numberOfLines={1}
               >
                 {renderLabel ? renderLabel(item, isActive) : item.label}

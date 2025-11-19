@@ -2,20 +2,26 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
-import Search from '../../components/Search';
-import { globalStyles, palette } from '../../styles/globalStyles';
-import { DUMMY_NOTIFICATION_MESSAGES } from '../../data/notification';
+import Search from '../../src/components/Search';
+import { globalStyles, palette } from '../../src/styles/globalStyles';
+import { DUMMY_NOTIFICATION_MESSAGES } from '../../src/data/notification';
 
 const SEARCH_CATEGORIES = [
   { label: '제목', value: 'title' },
   { label: '보낸사람', value: 'sender' },
 ];
 
+/**
+ * 알림메시지 화면
+ * Expo Router 파일 기반 라우팅: app/notifications/alert.js
+ */
 export default function NotificationMessageScreen() {
   const categories = useMemo(() => SEARCH_CATEGORIES, []);
   const [results, setResults] = useState(DUMMY_NOTIFICATION_MESSAGES);
@@ -59,41 +65,45 @@ export default function NotificationMessageScreen() {
   );
 
   return (
-    <View style={globalStyles.screenContainer}>
-      <Search
-        categories={categories}
-        defaultCategoryValue="title"
-        loading={isSearching}
-        onSubmit={handleSearch}
-      />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={globalStyles.screenContainer}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <View style={globalStyles.screenContainer}>
+        <Search
+          categories={categories}
+          defaultCategoryValue="title"
+          loading={isSearching}
+          onSubmit={handleSearch}
+        />
 
-      <View style={styles.searchResultsSection}>
-        {isSearching ? (
-          <View style={styles.searchLoadingContainer}>
-            <ActivityIndicator size="small" color={palette.primary} />
-            <Text style={styles.searchLoadingText}>조회중입니다...</Text>
-          </View>
-        ) : results.length === 0 ? (
-          <Text style={styles.searchEmptyText}>
-            검색 결과가 없습니다. 조건을 바꿔 다시 시도하세요.
-          </Text>
-        ) : (
-          <FlatList
-            data={results}
-            keyExtractor={(item) => item.id}
-            renderItem={renderResultItem}
-            style={styles.searchResultsList}
-            // ItemSeparatorComponent={() => (
-            //   <View style={styles.searchSeparator} />
-            // )}
-            contentContainerStyle={styles.searchListContent}
-            initialNumToRender={5}
-            windowSize={7}
-            removeClippedSubviews
-          />
-        )}
+        <View style={styles.searchResultsSection}>
+          {isSearching ? (
+            <View style={styles.searchLoadingContainer}>
+              <ActivityIndicator size="small" color={palette.primary} />
+              <Text style={styles.searchLoadingText}>조회중입니다...</Text>
+            </View>
+          ) : results.length === 0 ? (
+            <Text style={styles.searchEmptyText}>
+              검색 결과가 없습니다. 조건을 바꿔 다시 시도하세요.
+            </Text>
+          ) : (
+            <FlatList
+              data={results}
+              keyExtractor={(item) => item.id}
+              renderItem={renderResultItem}
+              style={styles.searchResultsList}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.searchListContent}
+              initialNumToRender={5}
+              windowSize={7}
+              removeClippedSubviews
+            />
+          )}
+        </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -121,9 +131,6 @@ const styles = StyleSheet.create({
   searchListContent: {
     gap: 12,
   },
-  searchSeparator: {
-    height: 4,
-  },
   resultCard: {
     padding: 16,
     borderRadius: 12,
@@ -147,3 +154,4 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
 });
+

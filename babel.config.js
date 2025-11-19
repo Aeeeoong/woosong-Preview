@@ -16,7 +16,6 @@ module.exports = function (api) {
             '@context': './src/context',
             '@data': './src/data',
             '@styles': './src/styles',
-            '@screens': './src/screens',
           },
           extensions: [
             '.js',

@@ -13,7 +13,7 @@ export const QUICK_LINK_ITEMS = [
   },
   {
     id: 'schedule',
-    title: '강의 시간표',
+    title: '학사 일정표',
     subtitle: '이번 주 수업 일정을 살펴보세요',
     icon: 'https://img.icons8.com/fluency/96/calendar.png',
     screen: 'ScheduleCalendar',

@@ -60,7 +60,7 @@ export default function HomeScreen() {
             - 터치 시 외부 링크 또는 내부 화면으로 이동 (useQuickLinkActions 훅 사용)
           */}
           <View style={[styles.section, { backgroundColor: '#f0f0f0' }]}>
-            <QuickLinkGrid items={QUICK_LINK_ITEMS.slice(0, 12)} onPressItem={handleQuickLinkPress} />
+            <QuickLinkGrid items={QUICK_LINK_ITEMS.slice(0, 12)} onPressItem={handleQuickLinkPress} columns={3} gap={12} />
           </View>
           <View style={[styles.section, { backgroundColor: '#f0f0f0' }]}>
             <QuickLinkCarousel items={QUICK_LINK_ITEMS} onPressItem={handleQuickLinkPress} />

@@ -11,7 +11,8 @@
 - `@context` - `src/context/`
 - `@data` - `src/data/`
 - `@styles` - `src/styles/`
-- `@screens` - `src/screens/`
+
+**참고**: `@screens` alias는 제거되었습니다. Expo Router를 사용하므로 화면은 `app/` 폴더에 위치합니다.
 
 ## 사용 예시
 

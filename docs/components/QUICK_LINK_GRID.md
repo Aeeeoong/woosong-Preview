@@ -46,10 +46,12 @@ function HomeScreen() {
 
 ### Props
 
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `Array<QuickLinkItem>` | ✅ | 표시할 아이템 배열 (최대 12개 권장) |
-| `onPressItem` | `Function` | ✅ | 아이템 클릭 시 실행할 콜백 함수 |
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `items` | `Array` | - | 표시할 아이템 배열 |
+| `onPressItem` | `Function` | - | 아이템 클릭 시 실행할 콜백 함수 |
+| `columns` | `number` | `3` | 한 줄에 표시할 아이템 개수 (열 수) |
+| `gap` | `number` | `12` | 아이템 사이의 간격 (px) |
 
 ### QuickLinkItem 데이터 구조
 
@@ -64,36 +66,62 @@ interface QuickLinkItem {
 }
 ```
 
-## 구현 세부사항
+## 구현 세부사항 (Implementation Details)
 
-### 레이아웃 계산
+### 1. 반응형 레이아웃 계산 (Responsive Layout)
 
-컴포넌트는 화면 너비를 기반으로 각 아이템의 크기를 자동 계산합니다:
+React Native에는 CSS의 `calc()` 함수가 없기 때문에, 자바스크립트로 직접 아이템의 너비를 계산해야 합니다.
 
+**공식 (Formula):**
 ```javascript
-// 그리드 레이아웃 상수
-const horizontalPadding = 24;  // 좌우 패딩
-const itemSpacing = 12;         // 아이템 간격
-const columns = 3;              // 열 수
-
-// 아이템 너비 계산
-const itemWidth = (width - horizontalPadding * 2 - itemSpacing * (columns - 1)) / columns;
-const itemHeight = itemWidth;   // 정사각형 유지
+// 전체 너비에서 '간격들의 총합'을 빼고 '열 개수'로 나눕니다.
+const itemWidth = (containerWidth - gap * (columns - 1)) / columns;
 ```
 
-### 스타일링
+- **`containerWidth`**: 그리드 전체의 너비 (실시간 측정)
+- **`gap`**: 아이템 사이의 간격 (12px)
+- **`columns`**: 한 줄에 보여줄 개수 (3개)
+
+### 2. 간격 처리 (Gap)
+
+과거에는 마진(margin)을 사용하여 간격을 띄우고, 가장자리 마진을 없애기 위해 복잡한 계산을 했지만, 이제는 **`gap`** 속성 하나로 해결합니다.
+
+```javascript
+// 스타일 배열을 사용하여 동적으로 gap을 적용합니다.
+<View style={[styles.grid, { gap }]} ... >
+```
+
+#### 💡 신입 개발자를 위한 팁: `style={[A, B]}`가 뭔가요?
+React Native에서는 스타일을 **배열(`[]`)**로 전달할 수 있습니다.
+- **원리**: 배열의 뒤쪽에 있는 스타일이 앞쪽 스타일을 덮어씁니다 (Override).
+- **용도**: `styles.grid`라는 고정된 스타일 위에, `{ gap }`이라는 변수 값을 **동적으로 합칠 때** 사용합니다. 이렇게 하면 화면 크기나 설정에 따라 간격을 자유자재로 바꿀 수 있습니다.
+
+### 3. 스타일링 (Styling)
 
 - **배경색**: 흰색 (`#ffffff`)
-- **모서리**: 12px 둥근 모서리
-- **그림자**: iOS/Android 호환 그림자 효과
-- **아이콘 크기**: 48x48px
-- **텍스트**: 13px, 중앙 정렬, 최대 2줄
+- **모서리**: 16px 둥근 모서리 (`borderRadius`)
+- **그림자**: iOS/Android 호환 그림자 효과 (`shadow...`, `elevation`)
+- **아이콘**: 48x48px, `expo-image` 사용
+- **텍스트**: 14px, 중앙 정렬, 최대 2줄 (`numberOfLines={2}`)
 
-### 성능 최적화
+### 4. 성능 최적화 및 렌더링 원리 (Rendering)
 
-- `useWindowDimensions` 훅을 사용하여 화면 크기 변경에 반응
-- `expo-image`의 `Image` 컴포넌트 사용으로 이미지 최적화
-- `numberOfLines={2}`로 텍스트 오버플로우 방지
+#### `onLayout`을 사용하는 이유
+CSS의 `%` 단위와 달리, React Native에서 정확한 픽셀 계산이 필요할 때는 **"일단 그리고(Render) -> 잰다(Measure)"**는 과정이 필요합니다.
+
+1. **첫 렌더링**: `containerWidth`가 0이므로 아무것도 그리지 않습니다 (또는 빈 뷰).
+2. **`onLayout` 발생**: 화면에 뷰가 잡히자마자 "내 너비는 360px이야!"라고 알려줍니다.
+3. **재렌더링 (Re-render)**: 너비를 알았으니 `itemWidth`를 정확히 계산해서 아이템들을 그립니다.
+
+```javascript
+const handleLayout = (event) => {
+  // event.nativeEvent.layout에서 { x, y, width, height }를 가져옵니다.
+  const { width } = event.nativeEvent.layout;
+  setContainerWidth(width); // 상태를 업데이트하여 리렌더링을 유발합니다.
+};
+```
+
+- **`expo-image`**: 고성능 이미지 컴포넌트를 사용하여 아이콘 로딩 속도를 최적화했습니다.
 
 ## 설계 원칙
 

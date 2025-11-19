@@ -20,30 +20,40 @@ import { Image } from 'expo-image';
  * - 재사용성: 다양한 데이터 소스와 액션 핸들러를 받아 유연하게 사용 가능
  * - 반응형 디자인: 실제 컨테이너 너비를 측정하여 정확한 3등분 계산
  */
-export function QuickLinkGrid({ items, onPressItem }) {
+export function QuickLinkGrid({ items, onPressItem, columns = 3, gap = 12 }) {
   // 실제 컨테이너 너비를 측정하여 정확한 계산을 위해 사용
   const [containerWidth, setContainerWidth] = useState(0);
 
-  // 그리드 레이아웃 계산
-  // - 아이템 간격: 12px (요구사항에 따라)
-  // - 열 수: 3개 (가로 3등분)
-  const itemSpacing = 12;
-  const columns = 3;
+  // 그리드 레이아웃 설정 (Props로 전달받음, 기본값 사용)
+  // - columns: 한 줄에 보여줄 아이템 개수 (기본값: 3)
+  // - gap: 아이템 사이의 간격 (기본값: 12)
 
-  // 각 아이템의 너비 계산
-  // 컨테이너 너비에서 아이템 간격(2개)을 뺀 후 3으로 나눔
-  // 부모 컨테이너의 패딩은 이미 적용된 상태이므로 여기서는 고려하지 않음
-  const itemWidth = containerWidth > 0 ? (containerWidth - itemSpacing * (columns - 1)) / columns : 0;
+  // --------------------------------------------------------------------------
+  // [신입 개발자를 위한 반응형 그리드 계산 설명]
+  //
+  // React Native에는 CSS의 calc() 함수가 없기 때문에 자바스크립트로 직접 계산해야 합니다.
+  //
+  // 공식:
+  // 전체 너비 = (아이템 너비 * 컬럼 수) + (간격 * (컬럼 수 - 1))
+  //
+  // 우리가 구하고 싶은 건 '아이템 너비'이므로 식을 변형하면:
+  // 아이템 너비 = (전체 너비 - (간격 * (컬럼 수 - 1))) / 컬럼 수
+  //
+  // 예시 (너비 300px, 간격 10px, 3열):
+  // (300 - (10 * 2)) / 3 = (300 - 20) / 3 = 280 / 3 = 93.33px
+  // --------------------------------------------------------------------------
+  const itemWidth = containerWidth > 0 ? (containerWidth - gap * (columns - 1)) / columns : 0;
 
-  // 정사각형을 유지하기 위해 높이도 너비와 동일하게 설정
+  // 정사각형 비율 유지를 위해 높이도 너비와 동일하게 설정
   const itemHeight = itemWidth;
 
-  /**
-   * 그리드 아이템 렌더링 함수
-   * 각 아이템은 정사각형 형태로 아이콘과 텍스트를 포함
-   * 모든 아이템에 동일한 마진을 적용하고, 그리드 컨테이너의 음수 마진으로 정렬 보정
-   */
-  const renderGridItem = (item, index) => {
+  // 아이콘 크기는 아이템 너비의 50%로 설정하여 비율 유지
+  const iconSize = Math.floor(itemWidth * 0.4);
+  
+  // 텍스트와 아이콘 사이의 간격도 아이템 크기에 비례하여 설정 (약 0.5%)
+  const textMargin = Math.floor(itemWidth * 0.05);
+
+  const renderGridItem = (item) => {
     return (
       <TouchableOpacity
         key={item.id}
@@ -54,17 +64,19 @@ export function QuickLinkGrid({ items, onPressItem }) {
           {
             width: itemWidth,
             height: itemHeight,
-            marginRight: itemSpacing,
-            marginBottom: itemSpacing,
+            // margin은 더 이상 필요 없음 (gap이 처리함)
           },
         ]}
       >
-        {/* 아이콘 영역 */}
-        <View style={styles.iconContainer}>
-          <Image source={{ uri: item.icon }} style={styles.icon} contentFit="contain" transition={200} />
+        <View style={[styles.iconContainer, { marginBottom: textMargin }]}>
+          <Image 
+            source={{ uri: item.icon }} 
+            style={{ width: iconSize, height: iconSize }} 
+            contentFit="contain" 
+            transition={200} 
+          />
         </View>
 
-        {/* 텍스트 영역 */}
         <Text style={styles.itemText} numberOfLines={2}>
           {item.title}
         </Text>
@@ -72,7 +84,6 @@ export function QuickLinkGrid({ items, onPressItem }) {
     );
   };
 
-  // 컨테이너의 실제 너비를 측정
   const handleLayout = (event) => {
     const { width } = event.nativeEvent.layout;
     setContainerWidth(width);
@@ -80,7 +91,8 @@ export function QuickLinkGrid({ items, onPressItem }) {
 
   return (
     <View style={styles.gridContainer} onLayout={handleLayout}>
-      {containerWidth > 0 && <View style={styles.grid}>{items.map((item, index) => renderGridItem(item, index))}</View>}
+      {/* containerWidth가 계산된 후에만 렌더링하여 깜빡임 방지 */}
+      {containerWidth > 0 && <View style={[styles.grid, { gap }]}>{items.map((item) => renderGridItem(item))}</View>}
     </View>
   );
 }
@@ -92,18 +104,17 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // 마지막 열과 마지막 행의 마진을 상쇄하기 위해 음수 마진 사용
-    marginRight: -12, // 마지막 열의 오른쪽 마진 상쇄
-    marginBottom: -12, // 마지막 행의 하단 마진 상쇄
+    // gap은 인라인 스타일로 전달하거나 여기서 설정 가능 (동적 변경을 위해 위에서 인라인으로 전달함)
+    // negative margin 제거됨 (더 이상 필요 없음)
   },
   gridItem: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
+    // paddingVertical: 10,
     paddingHorizontal: 8,
-    // 그림자 효과로 깊이감 추가
+    // 그림자 효과
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -111,25 +122,20 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.1,
     shadowRadius: 3,
-    elevation: 3, // Android 그림자
+    elevation: 3,
   },
   iconContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 8,
-    minHeight: 48, // 최소 아이콘 영역 높이 보장
-  },
-  icon: {
-    width: 48,
-    height: 48,
+    minHeight: 32,
   },
   itemText: {
     fontSize: 14,
     fontWeight: '600',
     color: '#101828',
     textAlign: 'center',
-    lineHeight: 22,
+    // 가독성을 위해 줄 간격을 글자 크기의 1.2배로 설정 (약 16.8px)
+    lineHeight: 14 * 1.2,
   },
 });
 

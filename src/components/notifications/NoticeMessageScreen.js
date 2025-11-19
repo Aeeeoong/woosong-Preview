@@ -1,16 +1,14 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
-import Search, { DEFAULT_SEARCH_CATEGORIES } from '../../components/Search';
+import Search, { DEFAULT_SEARCH_CATEGORIES } from '../Search';
 import { DUMMY_NOTICE_MESSAGES } from '../../data/notification';
 import { globalStyles, palette } from '../../styles/globalStyles';
 
+/**
+ * 공지메시지 화면
+ * Drawer 내부에서만 사용되는 컴포넌트 (Expo Router 라우트 아님)
+ */
 export default function NoticeMessageScreen() {
   const categories = useMemo(() => DEFAULT_SEARCH_CATEGORIES, []);
   const [results, setResults] = useState(DUMMY_NOTICE_MESSAGES);
@@ -18,8 +16,7 @@ export default function NoticeMessageScreen() {
 
   const filterMessages = useCallback((categoryValue, keyword) => {
     return DUMMY_NOTICE_MESSAGES.filter((item) => {
-      const matchCategory =
-        categoryValue === 'all' || item.category === categoryValue;
+      const matchCategory = categoryValue === 'all' || item.category === categoryValue;
       const normalizedKeyword = keyword.trim().toLowerCase();
       const matchKeyword =
         normalizedKeyword.length === 0 ||
@@ -55,41 +52,38 @@ export default function NoticeMessageScreen() {
   );
 
   return (
-    <View style={globalStyles.screenContainer}>
-      <Search
-        categories={categories}
-        defaultCategoryValue="all"
-        loading={isSearching}
-        onSubmit={handleSearch}
-      />
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={globalStyles.screenContainer}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <View style={globalStyles.screenContainer}>
+        <Search categories={categories} defaultCategoryValue="all" loading={isSearching} onSubmit={handleSearch} />
 
-      <View style={styles.searchResultsSection}>
-        {isSearching ? (
-          <View style={styles.searchLoadingContainer}>
-            <ActivityIndicator size="small" color={palette.primary} />
-            <Text style={styles.searchLoadingText}>조회중입니다...</Text>
-          </View>
-        ) : results.length === 0 ? (
-          <Text style={styles.searchEmptyText}>
-            검색 결과가 없습니다. 조건을 바꿔 다시 시도하세요.
-          </Text>
-        ) : (
-          <FlatList
-            data={results}
-            keyExtractor={(item) => item.id}
-            renderItem={renderResultItem}
-            style={styles.searchResultsList}
-            // ItemSeparatorComponent={() => (
-            //   <View style={styles.searchSeparator} />
-            // )}
-            contentContainerStyle={styles.searchListContent}
-            initialNumToRender={5}
-            windowSize={7}
-            removeClippedSubviews
-          />
-        )}
+        <View style={styles.searchResultsSection}>
+          {isSearching ? (
+            <View style={styles.searchLoadingContainer}>
+              <ActivityIndicator size="small" color={palette.primary} />
+              <Text style={styles.searchLoadingText}>조회중입니다...</Text>
+            </View>
+          ) : results.length === 0 ? (
+            <Text style={styles.searchEmptyText}>검색 결과가 없습니다. 조건을 바꿔 다시 시도하세요.</Text>
+          ) : (
+            <FlatList
+              data={results}
+              keyExtractor={(item) => item.id}
+              renderItem={renderResultItem}
+              style={styles.searchResultsList}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.searchListContent}
+              initialNumToRender={5}
+              windowSize={7}
+              removeClippedSubviews
+            />
+          )}
+        </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -116,9 +110,6 @@ const styles = StyleSheet.create({
   },
   searchListContent: {
     gap: 12,
-  },
-  searchSeparator: {
-    height: 4,
   },
   resultCard: {
     padding: 16,

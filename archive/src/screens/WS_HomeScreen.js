@@ -18,13 +18,7 @@ const FadeInView = (props) => {
     }).start(); //애니메이션 시작
   }, []);
 
-  return (
-    <Animated.View
-      style={[styles.fadeInBase, props.style, { opacity: fadeAnim }]}
-    >
-      {props.children}
-    </Animated.View>
-  );
+  return <Animated.View style={[styles.fadeInBase, props.style, { opacity: fadeAnim }]}>{props.children}</Animated.View>;
 };
 
 export default function HomeScreen() {
@@ -71,10 +65,7 @@ export default function HomeScreen() {
         <Header />
         <View style={[styles.section, { backgroundColor: '#f0f0f0' }]}>
           <FadeInView>
-            <QuickLinkCarousel
-              items={QUICK_LINK_ITEMS}
-              onPressItem={handleQuickLinkPress}
-            />
+            <QuickLinkCarousel items={QUICK_LINK_ITEMS} onPressItem={handleQuickLinkPress} />
           </FadeInView>
         </View>
         <View style={styles.section}>
@@ -116,9 +107,6 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     backgroundColor: '#ffffff',
-  },
-  listContent: {
-    paddingBottom: 32,
   },
   section: {
     padding: 24,

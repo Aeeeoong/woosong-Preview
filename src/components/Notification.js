@@ -6,27 +6,19 @@ import { palette } from '../styles/globalStyles';
 import RemixIcon from 'react-native-remix-icon';
 import Drawer from './Drawer';
 import { useDrawer } from '../hooks/useDrawer';
-import NoticeMessageScreen from '../screens/notifications/NoticeMessageScreen';
-const NotificationMessageScreen = React.lazy(() =>
-  import('../screens/notifications/NotificationMessageScreen')
-);
-const SendMessageScreen = React.lazy(() =>
-  import('../screens/notifications/SendMessageScreen')
-);
+// Drawer 내부에서만 사용되는 컴포넌트들 (Expo Router 라우트 아님)
+const NoticeMessageScreen = React.lazy(() => import('./notifications/NoticeMessageScreen'));
+const NotificationMessageScreen = React.lazy(() => import('./notifications/NotificationMessageScreen'));
+const SendMessageScreen = React.lazy(() => import('./notifications/SendMessageScreen'));
 import LazyTabs from './tabs/LazyTabs';
 
 export default function Notification() {
   // Drawer의 열림 상태, 애니메이션 값, 제스처 핸들러 등을 한 번에 제공한다.
   // fullWidth 옵션을 true로 주면 현재 화면 너비만큼 Drawer가 펼쳐진다.
-  const {
-    visible,
-    openDrawer,
-    closeDrawer,
-    handleModalShow,
-    drawerWidth,
-    translateX,
-    panHandlers,
-  } = useDrawer({ fullWidth: true, placement: 'right' });
+  const { visible, openDrawer, closeDrawer, handleModalShow, drawerWidth, translateX, panHandlers } = useDrawer({
+    fullWidth: true,
+    placement: 'right',
+  });
 
   const tabs = useMemo(
     () => [
@@ -52,12 +44,7 @@ export default function Notification() {
   return (
     <>
       {/* 헤더 영역에서 사용할 알림 버튼. 클릭하면 Drawer가 열린다. */}
-      <Pressable
-        style={styles.drawerTrigger}
-        onPress={openDrawer}
-        accessibilityRole="button"
-        accessibilityLabel="알림 열기"
-      >
+      <Pressable style={styles.drawerTrigger} onPress={openDrawer} accessibilityRole="button" accessibilityLabel="알림 열기">
         <Text style={styles.drawerTriggerLabel}>
           <RemixIcon name="notification-2-line" size={24} />
         </Text>
@@ -74,20 +61,12 @@ export default function Notification() {
         placement="right"
       >
         <View style={styles.drawerHeader}>
-          <Pressable
-            onPress={closeDrawer}
-            style={styles.closeButtonRight}
-            accessibilityRole="button"
-            accessibilityLabel="알림 닫기"
-          >
+          <Pressable onPress={closeDrawer} style={styles.closeButtonRight} accessibilityRole="button" accessibilityLabel="알림 닫기">
             <Text style={styles.drawerCloseLabel}>
               <RemixIcon name="arrow-left-line" size={30} />
             </Text>
           </Pressable>
-          <Text
-            style={[styles.drawerTitle, { paddingLeft: 20 }]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.drawerTitle, { paddingLeft: 20 }]} numberOfLines={1}>
             알림센터
           </Text>
         </View>

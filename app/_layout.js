@@ -28,6 +28,8 @@ function RootLayoutNav() {
   );
 }
 
+import GlobalTabBar from '../src/components/ui/GlobalTabBar';
+
 /**
  * 애플리케이션 루트 레이아웃.
  * Provider 계층을 설정하고 SafeAreaProvider를 최상위에 배치합니다.
@@ -42,6 +44,7 @@ export default function RootLayout() {
         <PaperProvider>
           <AuthProvider>
             <RootLayoutNav />
+            <GlobalTabBar />
           </AuthProvider>
         </PaperProvider>
       </GestureHandlerRootView>

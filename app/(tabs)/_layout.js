@@ -21,31 +21,58 @@ export default function TabLayout() {
         screenOptions={({ route }) => ({
           headerShown: false,
           tabBarIcon: ({ focused, color, size }) => {
-            let iconName = {
-              index: focused ? 'home' : 'home-outline',
-              study: focused ? 'book' : 'book-outline',
-              profile: focused ? 'person' : 'person-outline',
-            }[route.name];
+            let iconName;
 
-            return <Ionicons name={iconName} size={size} color={color} />;
+            if (route.name === 'index') {
+              iconName = focused ? 'home' : 'home-outline';
+            } else if (route.name === 'menu') {
+              iconName = focused ? 'menu' : 'menu-outline';
+            } else if (route.name === 'studentId') {
+              iconName = focused ? 'happy' : 'happy-outline';
+            } else if (route.name === 'attendance') {
+              iconName = focused ? 'clipboard' : 'clipboard-outline';
+            }
+
+            return <Ionicons name={iconName} size={24} color={color} />;
           },
           tabBarActiveTintColor: '#2563ff',
           tabBarInactiveTintColor: '#8e8e93',
           tabBarStyle: {
-            height: 64 + insets.bottom, // Safe Area 하단 inset 추가
-            paddingBottom: Math.max(insets.bottom, 8), // 최소 8px, Safe Area가 더 크면 그 값 사용
-            paddingTop: 6,
-            backgroundColor: '#fff',
+            display: 'none', // 글로벌 탭 바를 사용하므로 기본 탭 바 숨김
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginHorizontal: 15,
+            marginBottom: 25,
+            height: 70,
+            borderRadius: 35,
+            backgroundColor: '#ffffff',
+            shadowColor: '#000',
+            shadowOffset: {
+              width: 0,
+              height: 4,
+            },
+            shadowOpacity: 0.1,
+            shadowRadius: 8,
+            elevation: 5,
+            borderTopWidth: 0,
+            paddingBottom: 0, // 패딩 제거
+            paddingTop: 0,    // 패딩 제거
           },
           tabBarLabelStyle: {
             fontSize: 12,
-            fontWeight: '600',
+            fontWeight: '500',
+            marginTop: 2, // 아이콘과 라벨 사이 간격 미세 조정
           },
+          tabBarItemStyle: {
+            justifyContent: 'center', // 수직 중앙 정렬의 핵심
+            paddingVertical: 5,       // 내부 여백으로 균형 맞춤
+          }
         })}
       >
         <Tabs.Screen name="index" options={{ title: '홈' }} />
-        <Tabs.Screen name="study" options={{ title: '문서' }} />
-        <Tabs.Screen name="profile" options={{ title: '프로필' }} />
+        <Tabs.Screen name="menu" options={{ title: '메뉴' }} />
+        <Tabs.Screen name="studentId" options={{ title: '학생증' }} />
+        <Tabs.Screen name="attendance" options={{ title: '출결' }} />
       </Tabs>
     </SafeAreaView>
   );
@@ -54,5 +81,6 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: '#f8f9fa', // 배경색 추가하여 탭바가 더 잘 보이게 함
   },
 });

@@ -6,8 +6,8 @@ import RemixIcon from 'react-native-remix-icon';
 import { palette } from '../styles/globalStyles';
 
 import LazyTabs from './tabs/LazyTabs';
-import NoticeBoard from '../screens/board/NoticeBoard';
-import InformationBoard from '../screens/board/InformationBoard';
+import NoticeBoard from './boardItems/NoticeBoard';
+import InformationBoard from './boardItems/InformationBoard';
 
 /**
  * 홈 화면에서 사용하는 게시판 섹션 컴포넌트.
