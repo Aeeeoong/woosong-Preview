@@ -1,12 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Dialog, Portal } from 'react-native-paper';
 import RemixIcon from 'react-native-remix-icon';
 
@@ -27,6 +20,14 @@ export const DEFAULT_SEARCH_CATEGORIES = [
  * 검색 UI 컴포넌트.
  * - 검색 조건을 입력받아 상위 컴포넌트에 전달한다.
  * - 실제 데이터 필터링 및 결과 렌더링은 상위에서 담당하도록 분리(SRP).
+ *
+ * @param {Object} props - 컴포넌트 props
+ * @param {Array<{label: string, value: string}>} [props.categories=DEFAULT_SEARCH_CATEGORIES] - 검색 카테고리 목록 (선택)
+ * @param {string} [props.defaultCategoryValue] - 초기 선택 카테고리 값 (선택)
+ * @param {boolean} [props.loading=false] - 검색 로딩 상태 (선택)
+ * @param {Function} [props.onSubmit] - 검색 실행 시 호출되는 콜백 (선택)
+ * @param {Function} [props.onCategoryChange] - 카테고리 변경 시 호출되는 콜백 (선택)
+ * @param {Function} [props.onKeywordChange] - 키워드 변경 시 호출되는 콜백 (선택)
  */
 function Search({
   categories = DEFAULT_SEARCH_CATEGORIES,
@@ -37,10 +38,7 @@ function Search({
   onKeywordChange,
 }) {
   // 사용 가능한 카테고리 목록. 비어있다면 기본 카테고리를 사용한다.
-  const resolvedCategories = useMemo(
-    () => (categories?.length ? categories : DEFAULT_SEARCH_CATEGORIES),
-    [categories]
-  );
+  const resolvedCategories = useMemo(() => (categories?.length ? categories : DEFAULT_SEARCH_CATEGORIES), [categories]);
 
   // 최초 기본 카테고리. 프롭으로 특정 value가 넘어오면 우선 적용한다.
   const initialCategory = useMemo(() => {
@@ -49,9 +47,7 @@ function Search({
     }
 
     if (defaultCategoryValue) {
-      const matched = resolvedCategories.find(
-        (item) => item.value === defaultCategoryValue
-      );
+      const matched = resolvedCategories.find((item) => item.value === defaultCategoryValue);
       if (matched) {
         return matched;
       }
@@ -75,9 +71,7 @@ function Search({
       }
 
       if (prev?.value) {
-        const stillValid = resolvedCategories.find(
-          (item) => item.value === prev.value
-        );
+        const stillValid = resolvedCategories.find((item) => item.value === prev.value);
         if (stillValid) {
           return stillValid;
         }
@@ -122,13 +116,8 @@ function Search({
     <>
       <View style={styles.searchContainer}>
         <View style={styles.searchRow}>
-          <Pressable
-            style={styles.selectBoxTrigger}
-            onPress={() => setSelectorVisible(true)}
-          >
-            <Text style={styles.selectBoxLabel}>
-              {selectedCategory.label || '선택'}
-            </Text>
+          <Pressable style={styles.selectBoxTrigger} onPress={() => setSelectorVisible(true)}>
+            <Text style={styles.selectBoxLabel}>{selectedCategory.label || '선택'}</Text>
             <RemixIcon name="arrow-down-s-line" size={18} color="#4B5563" />
           </Pressable>
 
@@ -143,11 +132,7 @@ function Search({
               returnKeyType="search"
               onSubmitEditing={handleSearch}
             />
-            <Pressable
-              style={styles.searchButton}
-              onPress={handleSearch}
-              disabled={loading}
-            >
+            <Pressable style={styles.searchButton} onPress={handleSearch} disabled={loading}>
               {loading ? (
                 <ActivityIndicator size="small" color={palette.primary} />
               ) : (
@@ -160,44 +145,22 @@ function Search({
 
       {selectorVisible ? (
         <Portal>
-          <Dialog
-            visible={selectorVisible}
-            onDismiss={() => setSelectorVisible(false)}
-            style={styles.selectDialog}
-          >
-            <Dialog.Title style={styles.selectDialogTitle}>
-              공지 구분 선택
-            </Dialog.Title>
-            <Dialog.ScrollArea
-              contentContainerStyle={styles.selectDialogScrollArea}
-            >
+          <Dialog visible={selectorVisible} onDismiss={() => setSelectorVisible(false)} style={styles.selectDialog}>
+            <Dialog.Title style={styles.selectDialogTitle}>공지 구분 선택</Dialog.Title>
+            <Dialog.ScrollArea contentContainerStyle={styles.selectDialogScrollArea}>
               <View style={styles.selectDialogList}>
                 {resolvedCategories.map((category) => {
                   const isActive = category.value === selectedCategory.value;
                   return (
                     <Pressable
                       key={category.value}
-                      style={[
-                        styles.selectDialogOption,
-                        isActive && styles.selectDialogOptionActive,
-                      ]}
+                      style={[styles.selectDialogOption, isActive && styles.selectDialogOptionActive]}
                       onPress={() => handleSelectCategory(category)}
                     >
-                      <Text
-                        style={[
-                          styles.selectDialogOptionLabel,
-                          isActive && styles.selectDialogOptionLabelActive,
-                        ]}
-                      >
+                      <Text style={[styles.selectDialogOptionLabel, isActive && styles.selectDialogOptionLabelActive]}>
                         {category.label}
                       </Text>
-                      {isActive ? (
-                        <RemixIcon
-                          name="check-line"
-                          size={18}
-                          color={palette.primary}
-                        />
-                      ) : null}
+                      {isActive ? <RemixIcon name="check-line" size={18} color={palette.primary} /> : null}
                     </Pressable>
                   );
                 })}
@@ -218,7 +181,7 @@ export default React.memo(Search);
 const styles = StyleSheet.create({
   searchContainer: {
     height: 40,
-    marginBottom: 12,
+    marginVertical: 10,
   },
   searchRow: {
     flexDirection: 'row',

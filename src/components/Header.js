@@ -8,7 +8,9 @@ import Menu from './Menu';
 export default function Header() {
   return (
     <View style={styles.headerContainer}>
-      <Text style={styles.headerTitle}>LOGO</Text>
+      <Text style={styles.headerTitle} numberOfLines={1}>
+        LOGO
+      </Text>
       <View style={styles.buttonContainer}>
         <Notification />
         <Menu />
@@ -19,7 +21,6 @@ export default function Header() {
 
 const styles = StyleSheet.create({
   headerContainer: {
-    width: '100%',
     paddingHorizontal: 20,
     paddingVertical: 14,
     backgroundColor: palette.surface,

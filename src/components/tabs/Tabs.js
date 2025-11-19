@@ -9,7 +9,7 @@ import { palette } from '../../styles/globalStyles';
  * 지원 기능 요약
  * - items: [{ key, label }] 형태의 탭 버튼 목록 (최대 4개 권장)
  * - title: 탭 영역 왼쪽에 표시될 제목. title이 없으면 해당 영역은 비워 둔다.
- * - onPressMore / moreLabel: 오른쪽 더보기 영역. moreLabel은 문자열 또는 ReactNode 모두 허용한다.
+ * - onPressMore / moreLabel: 오른쪽 더보기 영역 (전역). moreLabel은 문자열 또는 ReactNode 모두 허용한다.
  * - containerStyle: 탭 바 전체 스타일
  * - renderLabel: 탭 라벨 커스터마이징 함수
  *
@@ -38,7 +38,9 @@ export default function Tabs({
     <View style={[styles.inlineContainer, headerStyle]}>
       {/* 제목 영역: title이 있을 때만 렌더링 */}
       {title ? (
-        <Text style={[styles.headerTitle, titleStyle]}>{title}</Text>
+        <Text style={[styles.headerTitle, titleStyle]} numberOfLines={1}>
+          {title}
+        </Text>
       ) : null}
       <View
         style={[
@@ -68,6 +70,7 @@ export default function Tabs({
             >
               <Text
                 style={[styles.tabLabel, isActive && styles.tabLabelActive]}
+                numberOfLines={1}
               >
                 {renderLabel ? renderLabel(item, isActive) : item.label}
               </Text>
@@ -75,7 +78,7 @@ export default function Tabs({
           );
         })}
       </View>
-      {/* 더보기 버튼: onPressMore가 있을 때만 렌더링 */}
+      {/* 전역 더보기 버튼: onPressMore가 있을 때만 렌더링 */}
       {onPressMore ? (
         <Pressable
           onPress={onPressMore}
@@ -86,7 +89,9 @@ export default function Tabs({
           }
         >
           {typeof moreLabel === 'string' ? (
-            <Text style={[styles.moreLabel, moreLabelStyle]}>{moreLabel}</Text>
+            <Text style={[styles.moreLabel, moreLabelStyle]} numberOfLines={1}>
+              {moreLabel}
+            </Text>
           ) : (
             moreLabel
           )}
@@ -125,9 +130,7 @@ const styles = StyleSheet.create({
   tabBarWithTitle: {
     flexShrink: 1,
   },
-  tabBarWithMore: {
-    // 더보기 버튼이 있을 때 추가 스타일이 필요하면 여기에 정의
-  },
+  tabBarWithMore: {},
   tabBarBase: {
     flexDirection: 'row',
     borderRadius: 10,

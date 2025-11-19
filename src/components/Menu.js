@@ -6,7 +6,7 @@ import Animated, {
   LinearTransition,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 
 import Drawer from './Drawer';
 import { Accordion } from './accordion';
@@ -98,7 +98,7 @@ function MenuAccordionContent({ item, onNavigate }) {
 
 export default function Menu() {
   const { logout } = useAuth();
-  const navigation = useNavigation();
+  const router = useRouter();
   const {
     visible,
     openDrawer,
@@ -120,16 +120,29 @@ export default function Menu() {
         return;
       }
 
-      // 2) screen 키가 있으면 React Navigation으로 이동
+      // 2) screen 키가 있으면 Expo Router로 이동
       if (entry?.screen) {
+        // 스크린 이름을 경로로 변환
+        const screenToPath = {
+          DashboardOverview: '/dashboard/overview',
+          DashboardAlerts: '/dashboard/alerts',
+          StudentRoster: '/students/roster',
+          StudentSupport: '/students/support',
+          ScheduleCalendar: '/schedule/calendar',
+          ScheduleRooms: '/schedule/rooms',
+          SettingsProfile: '/settings/profile',
+          SettingsNotifications: '/settings/notifications',
+        };
+        const path = screenToPath[entry.screen] || `/${entry.screen.toLowerCase()}`;
+        
         if (entry?.params) {
-          navigation.navigate(entry.screen, entry.params);
+          router.push({ pathname: path, params: entry.params });
           return;
         }
-        navigation.navigate(entry.screen);
+        router.push(path);
       }
     },
-    [closeDrawer, navigation]
+    [closeDrawer, router]
   );
 
   // Drawer에 노출할 섹션 정의.
@@ -250,7 +263,10 @@ export default function Menu() {
             width={30}
             height={30}
           />
-          <Text style={[styles.drawerTitle, { paddingRight: 20 }]}>
+          <Text
+            style={[styles.drawerTitle, { paddingRight: 20 }]}
+            numberOfLines={1}
+          >
             컴퓨터공학과
           </Text>
         </View>
@@ -327,10 +343,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: palette.textPrimary,
   },
-  drawerCloseLabel: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  drawerCloseLabel: {},
   logoutButton: {
     backgroundColor: palette.primary,
     padding: 10,

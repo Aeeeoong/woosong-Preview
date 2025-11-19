@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Linking, Alert } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 
 /**
  * 홈/대시보드 등에서 사용하는 퀵 링크 액션 로직을 모듈화한 커스텀 훅.
@@ -10,7 +10,7 @@ import { useNavigation } from '@react-navigation/native';
  * - URL 열기, 스크린 이동, 예외 처리 등의 비즈니스 로직을 훅으로 빼면 SOLID의 SRP와 DI 원칙을 만족한다.
  */
 export function useQuickLinkActions({ onError }) {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   /**
    * 외부 URL이 열리는지 먼저 검증한 뒤 브라우저/인앱브라우저를 호출한다.
@@ -38,7 +38,7 @@ export function useQuickLinkActions({ onError }) {
 
   /**
    * 내비게이션 이동을 담당한다.
-   * - screen 문자열만 전달하면 param 없이 이동한다.
+   * - screen 문자열을 경로로 변환하여 이동한다.
    * - screen/params 구조를 사용하면 향후 딥링크나 파라미터 기반 이동도 대응 가능하다.
    */
   const goToScreen = useCallback(
@@ -47,9 +47,23 @@ export function useQuickLinkActions({ onError }) {
         onError?.('이동할 화면이 지정되지 않았어요.');
         return;
       }
-      navigation.navigate(screen, params);
+      // 스크린 이름을 경로로 변환
+      const screenToPath = {
+        DashboardOverview: '/dashboard/overview',
+        DashboardAlerts: '/dashboard/alerts',
+        StudentRoster: '/students/roster',
+        StudentSupport: '/students/support',
+        ScheduleCalendar: '/schedule/calendar',
+        ScheduleRooms: '/schedule/rooms',
+        SettingsProfile: '/settings/profile',
+        SettingsNotifications: '/settings/notifications',
+        NoticeBoardFull: '/board/notice/full',
+        InformationBoardFull: '/board/information/full',
+      };
+      const path = screenToPath[screen] || `/${screen.toLowerCase()}`;
+      router.push({ pathname: path, params });
     },
-    [navigation, onError]
+    [router, onError]
   );
 
   /**

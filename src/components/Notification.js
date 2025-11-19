@@ -84,7 +84,10 @@ export default function Notification() {
               <RemixIcon name="arrow-left-line" size={30} />
             </Text>
           </Pressable>
-          <Text style={[styles.drawerTitle, { paddingLeft: 20 }]}>
+          <Text
+            style={[styles.drawerTitle, { paddingLeft: 20 }]}
+            numberOfLines={1}
+          >
             알림센터
           </Text>
         </View>
@@ -93,12 +96,10 @@ export default function Notification() {
           initialActiveKey={tabs[0]?.key}
           containerStyle={styles.drawerContent}
           contentContainerStyle={styles.tabContent}
+          tabsProps={{}}
           suspenseFallback={
-            <View style={styles.tabFallback}>
+            <View style={styles.fallbackContainer}>
               <ActivityIndicator size="small" color={palette.primary} />
-              <Text style={styles.tabFallbackText}>
-                콘텐츠를 불러오는 중...
-              </Text>
             </View>
           }
         />
@@ -131,13 +132,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: palette.textPrimary,
   },
-  drawerCloseLabel: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  drawerCloseLabel: {},
   drawerContent: {
     flex: 1,
-    width: '100%',
   },
   closeButtonRight: {
     position: 'absolute',
@@ -146,18 +143,12 @@ const styles = StyleSheet.create({
     transform: [{ translateY: '-50%' }],
     zIndex: 1,
   },
-  tabFallback: {
-    flex: 1,
-    alignItems: 'center',
+  fallbackContainer: {
+    minHeight: 200,
     justifyContent: 'center',
-    gap: 8,
-  },
-  tabFallbackText: {
-    fontSize: 14,
-    color: palette.textSecondary,
+    alignItems: 'center',
   },
   tabContent: {
     flex: 1,
-    width: '100%',
   },
 });

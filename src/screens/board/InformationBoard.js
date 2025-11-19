@@ -1,6 +1,7 @@
 import React from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import { useRouter } from 'expo-router';
 
 import { DUMMY_INFORMATION_POSTS } from '../../data/informationBoard';
 import { palette } from '../../styles/globalStyles';
@@ -8,9 +9,14 @@ import { palette } from '../../styles/globalStyles';
 /**
  * 정보광장 게시판 목록 화면
  * - 게시글 목록을 표시하고, 각 항목 클릭 시 상세 화면으로 이동한다.
+ * - 최대 5개만 표시하고 나머지는 스크롤로 확인할 수 있다.
+ * - 게시물이 없을 때 빈 상태 메시지를 표시한다.
  */
 export default function InformationBoard() {
-  const navigation = useNavigation();
+  const router = useRouter();
+
+  // 게시물 목록
+  const displayedPosts = DUMMY_INFORMATION_POSTS;
 
   /**
    * 게시글 항목을 렌더링하는 함수
@@ -21,7 +27,10 @@ export default function InformationBoard() {
       <Pressable
         style={styles.postItem}
         onPress={() => {
-          navigation.navigate('InformationBoardDetail', { postId: item.id });
+          router.push({
+            pathname: '/board/information/[id]',
+            params: { id: item.id },
+          });
         }}
         android_ripple={{ color: '#f0f0f0' }}
       >
@@ -40,36 +49,55 @@ export default function InformationBoard() {
    */
   const renderSeparator = () => <View style={styles.separator} />;
 
-  return (
-    <View style={styles.container}>
-      <FlatList
-        data={DUMMY_INFORMATION_POSTS}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        ItemSeparatorComponent={renderSeparator}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-      />
+  /**
+   * 빈 상태 렌더링 함수
+   * - 게시물이 없을 때 표시된다.
+   */
+  const renderEmpty = () => (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyText}>게시물이 없습니다.</Text>
     </View>
+  );
+
+  return (
+    <FlatList
+      data={displayedPosts}
+      keyExtractor={(item) => item.id}
+      renderItem={renderItem}
+      ItemSeparatorComponent={renderSeparator}
+      ListEmptyComponent={renderEmpty}
+      contentContainerStyle={[
+        styles.listContent,
+        displayedPosts.length === 0 && styles.listContentEmpty,
+      ]}
+      style={styles.flatList}
+      showsVerticalScrollIndicator={false}
+      nestedScrollEnabled
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  flatList: {
+    height: 290,
     backgroundColor: palette.background,
+    marginTop: 4,
   },
   listContent: {
     paddingVertical: 8,
+    flexGrow: 0, // 스크롤 작동을 위해 필수
+  },
+  listContentEmpty: {
+    minHeight: 290,
+    justifyContent: 'center',
   },
   postItem: {
     backgroundColor: palette.surface,
-    paddingHorizontal: 24,
+    paddingHorizontal: 8,
     paddingVertical: 16,
   },
   postContent: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
   },
   postTitle: {
@@ -87,6 +115,14 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
     backgroundColor: palette.border,
-    marginLeft: 24,
+  },
+  emptyContainer: {
+    minHeight: 290,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: palette.textSecondary,
   },
 });

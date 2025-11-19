@@ -12,6 +12,9 @@ import ScheduleRoomsScreen from '../screens/schedule/RoomsScreen';
 import SettingsProfileScreen from '../screens/settings/ProfileScreen';
 import SettingsNotificationsScreen from '../screens/settings/NotificationsScreen';
 import InformationBoardDetailScreen from '../screens/board/InformationBoardDetail';
+import NoticeBoardDetailScreen from '../screens/board/NoticeBoardDetail';
+import NoticeBoardFullScreen from '../screens/board/NoticeBoardFull';
+import InformationBoardFullScreen from '../screens/board/InformationBoardFull';
 
 const Stack = createNativeStackNavigator();
 
@@ -66,6 +69,21 @@ export default function RootNavigator() {
           <Stack.Screen
             name="InformationBoardDetail"
             component={InformationBoardDetailScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="NoticeBoardDetail"
+            component={NoticeBoardDetailScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="NoticeBoardFull"
+            component={NoticeBoardFullScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="InformationBoardFull"
+            component={InformationBoardFullScreen}
             options={{ headerShown: false }}
           />
         </>

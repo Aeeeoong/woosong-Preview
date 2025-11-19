@@ -5,8 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 import WS_HomeScreen from '../screens/WS_HomeScreen';
 import WS_StudyScreen from '../screens/WS_StudyScreen';
 
-// import ProfileScreen from '../screens/ProfileScreen';
-
 const Tab = createBottomTabNavigator();
 
 export default function MainTab() {
