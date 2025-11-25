@@ -1,14 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Button, Dialog, Portal } from 'react-native-paper';
+import React, { useEffect, useMemo, useState, memo } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import RemixIcon from 'react-native-remix-icon';
 
 import { palette } from '../styles/globalStyles';
+import { FormInput, FormSelect } from './ui/FormInputs';
 
-/**
- * 기본 검색 카테고리 정의.
- * 필요 시 상위에서 다른 카테고리 배열을 주입할 수 있도록 export 해둔다.
- */
 export const DEFAULT_SEARCH_CATEGORIES = [
   { label: '전체', value: 'all' },
   { label: '학교공지', value: 'school' },
@@ -58,7 +54,6 @@ function Search({
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [keyword, setKeyword] = useState('');
-  const [selectorVisible, setSelectorVisible] = useState(false);
 
   /**
    * 카테고리 목록이 갱신되었을 때 현재 선택이 유효한지 확인하고,
@@ -90,12 +85,11 @@ function Search({
   };
 
   /**
-   * 카테고리 선택 모달에서 항목을 고르면 즉시 반영하고 모달을 닫는다.
+   * 카테고리 선택 모달에서 항목을 고르면 즉시 반영한다.
    */
   const handleSelectCategory = (category) => {
     setSelectedCategory(category);
     onCategoryChange?.(category);
-    setSelectorVisible(false);
   };
 
   /**
@@ -113,94 +107,75 @@ function Search({
   };
 
   return (
-    <>
-      <View style={styles.searchContainer}>
-        <View style={styles.searchRow}>
-          <Pressable style={styles.selectBoxTrigger} onPress={() => setSelectorVisible(true)}>
-            <Text style={styles.selectBoxLabel}>{selectedCategory.label || '선택'}</Text>
-            <RemixIcon name="arrow-down-s-line" size={18} color="#4B5563" />
-          </Pressable>
+    <View style={styles.searchContainer}>
+      <View style={styles.searchRow}>
+        {/* 
+          카테고리 선택 (FormSelect 사용) 
+          - control prop을 넘기지 않았으므로 '비제어 모드'로 동작합니다.
+          - value와 onValueChange를 직접 관리합니다.
+          - style prop을 통해 기본 스타일을 덮어쓰고 커스텀 디자인을 적용합니다.
+        */}
+        <View style={styles.selectWrapper}>
+          <FormSelect
+            value={selectedCategory.value}
+            onValueChange={(val) => {
+              const category = resolvedCategories.find(c => c.value === val);
+              handleSelectCategory(category);
+            }}
+            options={resolvedCategories}
+            placeholder="선택"
+            style={styles.selectBoxTrigger} // 커스텀 컨테이너 스타일
+            inputStyle={styles.selectBoxLabel} // 커스텀 텍스트 스타일
+          />
+        </View>
 
-          {/* 키워드 입력 영역 + 검색 아이콘 */}
-          <View style={styles.searchInputWrapper}>
-            <TextInput
-              value={keyword}
-              onChangeText={handleKeywordChange}
-              placeholder="검색어를 입력하세요"
-              placeholderTextColor="#9CA3AF"
-              style={styles.searchTextInput}
-              returnKeyType="search"
-              onSubmitEditing={handleSearch}
-            />
-            <Pressable style={styles.searchButton} onPress={handleSearch} disabled={loading}>
-              {loading ? (
-                <ActivityIndicator size="small" color={palette.primary} />
-              ) : (
-                <RemixIcon name="search-line" size={20} color="#2563EB" />
-              )}
-            </Pressable>
-          </View>
+        {/* 
+          키워드 입력 영역 + 검색 아이콘 
+          - FormInput을 사용하여 텍스트 입력을 처리합니다.
+          - 마찬가지로 control prop 없이 사용하여 일반 TextInput처럼 동작합니다.
+        */}
+        <View style={styles.searchInputWrapper}>
+          <FormInput
+            value={keyword}
+            onChangeText={handleKeywordChange}
+            placeholder="검색어를 입력하세요"
+            placeholderTextColor="#9CA3AF"
+            style={styles.searchTextInput} // 커스텀 스타일 (투명 배경, 테두리 제거 등)
+            returnKeyType="search"
+            onSubmitEditing={handleSearch}
+          />
+          <Pressable style={styles.searchButton} onPress={handleSearch} disabled={loading}>
+            {loading ? (
+              <ActivityIndicator size="small" color={palette.primary} />
+            ) : (
+              <RemixIcon name="search-line" size={20} color="#2563EB" />
+            )}
+          </Pressable>
         </View>
       </View>
-
-      {selectorVisible ? (
-        <Portal>
-          <Dialog visible={selectorVisible} onDismiss={() => setSelectorVisible(false)} style={styles.selectDialog}>
-            <Dialog.Title style={styles.selectDialogTitle}>공지 구분 선택</Dialog.Title>
-            <Dialog.ScrollArea contentContainerStyle={styles.selectDialogScrollArea}>
-              <View style={styles.selectDialogList}>
-                {resolvedCategories.map((category) => {
-                  const isActive = category.value === selectedCategory.value;
-                  return (
-                    <Pressable
-                      key={category.value}
-                      style={[styles.selectDialogOption, isActive && styles.selectDialogOptionActive]}
-                      onPress={() => handleSelectCategory(category)}
-                    >
-                      <Text style={[styles.selectDialogOptionLabel, isActive && styles.selectDialogOptionLabelActive]}>
-                        {category.label}
-                      </Text>
-                      {isActive ? <RemixIcon name="check-line" size={18} color={palette.primary} /> : null}
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </Dialog.ScrollArea>
-            <Dialog.Actions>
-              <Button onPress={() => setSelectorVisible(false)}>닫기</Button>
-            </Dialog.Actions>
-          </Dialog>
-        </Portal>
-      ) : null}
-    </>
+    </View>
   );
 }
 
-export default React.memo(Search);
+export default memo(Search);
 
 const styles = StyleSheet.create({
   searchContainer: {
-    height: 40,
     marginVertical: 10,
   },
   searchRow: {
     flexDirection: 'row',
     gap: 8,
-    alignItems: 'center',
+  },
+  selectWrapper: {
+    minWidth: 140,
   },
   selectBoxTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    minWidth: 140,
     height: 40,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: '#fff',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
   },
   selectBoxLabel: {
     fontSize: 14,
@@ -209,8 +184,10 @@ const styles = StyleSheet.create({
   },
   searchInputWrapper: {
     flex: 1,
+    height: 40,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#D1D5DB',
@@ -219,47 +196,14 @@ const styles = StyleSheet.create({
   },
   searchTextInput: {
     flex: 1,
-    height: 40,
+    height: 40, // 높이 명시
     fontSize: 15,
     color: '#111827',
-  },
-  searchButton: {
-    paddingLeft: 12,
-    paddingVertical: 8,
-  },
-  selectDialog: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-  },
-  selectDialogTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: palette.textPrimary,
-  },
-  selectDialogScrollArea: {
+    // FormInput 기본 스타일 덮어쓰기 (투명 배경, 테두리 제거)
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    borderRadius: 0,
     paddingHorizontal: 0,
-  },
-  selectDialogList: {
-    paddingHorizontal: 24,
-    paddingBottom: 8,
-  },
-  selectDialogOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  selectDialogOptionActive: {
-    borderBottomColor: palette.primary,
-  },
-  selectDialogOptionLabel: {
-    fontSize: 15,
-    color: '#1F2937',
-  },
-  selectDialogOptionLabelActive: {
-    fontWeight: '600',
-    color: palette.primary,
+    paddingVertical: 0, // 중요: 높이가 작을 때 텍스트 잘림 방지
   },
 });

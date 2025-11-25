@@ -23,7 +23,7 @@ export default function TabLayout() {
           tabBarIcon: ({ focused, color, size }) => {
             let iconName;
 
-            if (route.name === 'index') {
+            if (route.name === 'home') {
               iconName = focused ? 'home' : 'home-outline';
             } else if (route.name === 'menu') {
               iconName = focused ? 'menu' : 'menu-outline';
@@ -38,7 +38,7 @@ export default function TabLayout() {
           tabBarActiveTintColor: '#2563ff',
           tabBarInactiveTintColor: '#8e8e93',
           tabBarStyle: {
-            display: 'none', // 글로벌 탭 바를 사용하므로 기본 탭 바 숨김
+            // display: 'none', // 글로벌 탭 바를 사용하므로 기본 탭 바 숨김
             alignItems: 'center',
             justifyContent: 'center',
             marginHorizontal: 15,
@@ -69,7 +69,8 @@ export default function TabLayout() {
           }
         })}
       >
-        <Tabs.Screen name="index" options={{ title: '홈' }} />
+        <Tabs.Screen name="index" options={{ href: null }} />
+        <Tabs.Screen name="home" options={{ title: '홈' }} />
         <Tabs.Screen name="menu" options={{ title: '메뉴' }} />
         <Tabs.Screen name="studentId" options={{ title: '학생증' }} />
         <Tabs.Screen name="attendance" options={{ title: '출결' }} />

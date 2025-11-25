@@ -1,86 +1,69 @@
-# 🌐 Global Tab Bar (전역 탭 바) 가이드
+# 🧭 Tab Navigation Patterns (탭 네비게이션 패턴)
 
-이 문서는 앱의 모든 화면에서 항상 하단에 떠 있는 **Global Tab Bar**의 구현 원리와 사용법을 신입 개발자의 눈높이에서 설명합니다.
-
----
-
-## 1. 왜 만들었나요? (The "Why")
-
-### ❌ 기존 `Tabs` 네비게이터의 한계
-`app/(tabs)/_layout.js`에서 사용하는 `Tabs`는 **"자기 자식들(Home, Menu 등)"**에게만 탭 바를 보여줍니다.
-만약 `(tabs)` 폴더 밖에 있는 `schedule/calendar.js` 같은 페이지로 이동하면, 네비게이터의 관할 구역을 벗어난 것이라 탭 바가 사라집니다.
-
-### ✅ 해결책: Global Tab Bar
-우리는 **"어디를 가든 항상 떠 있는 스티커"** 같은 탭 바가 필요했습니다.
-그래서 네비게이션 기능은 뺀, **순수 UI 컴포넌트**를 만들어 앱의 최상위(`app/_layout.js`)에 붙였습니다.
+이 문서는 하단 탭 바(Tab Bar)를 구현하는 두 가지 주요 패턴인 **Global Tab Bar (전역 탭 바)**와 **Nested Stacks (중첩 스택)** 방식을 설명하고, 상황에 맞는 선택 가이드를 제공합니다.
 
 ---
 
-## 2. 개념 비교: Navigator vs UI Component
+## 1. Nested Stacks (중첩 스택) 방식 (현재 적용됨)
 
-| 구분 | `Tabs` (기존) | `GlobalTabBar` (신규) |
+### 📌 개념
+`Tabs` 네비게이터의 각 탭 안에 `Stack` 네비게이터를 중첩시키는 방식입니다.
+즉, **"탭 안에 또 다른 네비게이션 세상(Stack)을 만드는 것"**입니다.
+
+### 📂 폴더 구조
+각 탭을 단순 파일(`index.js`)이 아닌 **폴더**로 만들고, 그 안에 `_layout.js` (Stack)를 둡니다.
+
+```text
+app/
+  (tabs)/
+    _layout.js      <-- Tabs 네비게이터
+    home/           <-- '홈' 탭 (폴더)
+      _layout.js    <-- Stack 네비게이터 (핵심!)
+      index.js      <-- 홈 메인 화면
+      details.js    <-- 홈 탭의 자식 화면
+    menu/           <-- '메뉴' 탭 (폴더)
+      _layout.js    <-- Stack 네비게이터
+      index.js
+```
+
+### ✨ 기대 효과
+1.  **탭 바 유지 (Visibility)**:
+    *   `home/details.js`로 이동해도 여전히 `(tabs)` 레이아웃 내부에 있는 것이므로 **탭 바가 사라지지 않고 유지됩니다.**
+    *   사용자는 언제든 다른 탭으로 바로 이동할 수 있습니다.
+
+2.  **포커스 유지 (Focus)**:
+    *   자식 페이지(`details.js`)에 들어가도 라우터는 여전히 '홈' 탭(Stack) 안에 있다고 인식합니다.
+    *   따라서 **'홈' 탭 아이콘이 활성화(Blue)**된 상태로 유지됩니다.
+
+---
+
+## 2. Global Tab Bar (전역 탭 바) 방식 (대안)
+
+### 📌 개념
+네비게이션 기능이 없는 **순수 UI 컴포넌트**를 만들어 앱의 최상위(`app/_layout.js`)에 띄우는 방식입니다.
+**"어디를 가든 항상 떠 있는 스티커"**와 같습니다.
+
+### 🛠 구현 방법
+1.  `src/components/ui/GlobalTabBar.js` 컴포넌트 생성.
+2.  `app/_layout.js`에서 `<GlobalTabBar />`를 렌더링 (`position: absolute`).
+3.  기존 `Tabs`의 탭 바는 `display: 'none'`으로 숨김.
+
+### ✨ 특징
+*   `(tabs)` 폴더 밖의 페이지(`app/settings.js` 등)로 이동해도 탭 바를 강제로 보여줄 수 있습니다.
+*   하지만 네비게이션 상태(History)와 UI가 분리되어 있어, 뒤로 가기 처리나 포커스 관리를 수동으로 해줘야 할 수 있습니다.
+
+---
+
+## 3. 어떤 방식을 써야 할까요? (Comparison)
+
+| 특징 | **Nested Stacks (추천)** | **Global Tab Bar** |
 | :--- | :--- | :--- |
-| **정체** | **관리자 (Manager)** | **스티커 (UI View)** |
-| **역할** | 화면 전환, 뒤로 가기 관리, 상태 관리 | 그냥 보여주고, 클릭하면 이동 명령만 내림 |
-| **위치** | `app/(tabs)` 폴더 내부 | `app/_layout.js` (최상위) |
-| **특징** | 자기 구역 벗어나면 사라짐 | **모든 화면 위에 항상 떠 있음** |
+| **구현 난이도** | 쉬움 (폴더 구조만 변경) | 중간 (커스텀 컴포넌트 필요) |
+| **네이티브 기능** | Expo Router/React Navigation 기능 100% 활용 | 일부 기능 수동 구현 필요 |
+| **탭 바 유지** | 탭 내부 페이지에서만 유지됨 | **앱의 모든 곳에서 유지 가능** |
+| **애니메이션** | 자연스러운 화면 전환 | 화면 위에 떠 있어서 전환 시 고정됨 |
+| **추천 상황** | **일반적인 앱 구조** (탭별로 깊이가 있는 경우) | **특수한 디자인 요구사항**이나 탭 영역 밖에서도 탭 바가 필요한 경우 |
 
----
-
-## 3. 구현 로직 (How it works)
-
-`src/components/ui/GlobalTabBar.js`의 핵심 로직은 아주 단순합니다.
-
-### 1) 현재 위치 파악하기 (`usePathname`)
-"지금 내가 어디 있지?"를 알기 위해 `usePathname()` 훅을 사용합니다.
-```javascript
-const pathname = usePathname(); // 예: "/menu" 또는 "/schedule/calendar"
-```
-
-### 2) 색칠하기 (Active State)
-현재 주소(`pathname`)가 버튼의 주소와 일치하면 파란색으로 칠합니다.
-```javascript
-// 내 주소가 '/menu'로 시작하니?
-const isFocused = (route) => pathname.startsWith(route);
-```
-
-### 3) 이동하기 (`useRouter`)
-버튼을 누르면 `router.push()`를 통해 해당 페이지로 이동합니다.
-```javascript
-onPress={() => router.push('/menu')}
-```
-
----
-
-## 4. 적용 방법 (Usage)
-
-### 1단계: 컴포넌트 배치
-`app/_layout.js` (앱의 대문)에 `GlobalTabBar`를 배치합니다. `position: absolute`로 설정되어 있어 다른 화면들 위에 둥둥 떠 있게 됩니다.
-
-```javascript
-// app/_layout.js
-export default function RootLayout() {
-  return (
-    <SafeAreaProvider>
-      {/* ... 다른 Provider들 ... */}
-        <RootLayoutNav /> {/* 실제 화면들 */}
-        <GlobalTabBar />  {/* 그 위에 얹은 탭 바 */}
-    </SafeAreaProvider>
-  );
-}
-```
-
-### 2단계: 기존 탭 바 숨기기
-이제 탭 바가 두 개가 되면 안 되니까, `app/(tabs)/_layout.js`에 있는 원래 탭 바는 숨깁니다.
-```javascript
-// app/(tabs)/_layout.js
-tabBarStyle: {
-  display: 'none', // 쉿! 숨겨두기
-}
-```
-
----
-
-## 요약
-
-> **"기존 `Tabs`는 '화면 관리자'라서 자기 구역을 벗어나면 사라지지만, `GlobalTabBar`는 최상위에 붙여놓은 '스티커'라서 어디를 가든 계속 보이는 것입니다."**
+### 💡 결론
+*   **기본적으로는 `Nested Stacks` 방식을 권장합니다.** 구조가 깔끔하고 네비게이션 상태 관리가 자동으로 되기 때문입니다.
+*   만약 `(tabs)` 폴더 구조를 벗어난 완전히 다른 페이지에서도 탭 바를 보여줘야 한다면 `Global Tab Bar`를 고려하세요.
